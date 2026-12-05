@@ -11,6 +11,28 @@ A collection of open source servers for Cardlife
 
 To get CardLife to use these servers, replace the `ServerConfig.json` file in the game files with [this ServerConfig.json](assets/cardlife/ServerConfig.json).
 
+### Docker Compose
+
+You can run the auth server using Docker Compose with the prebuilt image from GitHub Container Registry:
+
+```yaml
+services:
+  cl-auth:
+    image: ghcr.io/smart123s/cardlife-servers:latest
+    container_name: cl-auth
+    restart: unless-stopped
+    ports:
+      - "8001:8001"
+    environment:
+      - RUST_LOG=info
+```
+
+Then start it with:
+
+```bash
+docker compose up -d
+```
+
 ## Privacy
 
 The minimum amount of data is (and should be) collected to provide the expected functionality.
