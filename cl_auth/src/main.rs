@@ -17,10 +17,18 @@ fn index() -> String {
 
 #[rocket::launch]
 async fn rocket() -> _ {
-    env_logger::init();
+    env_logger::Builder::from_env(env_logger::Env::default().default_filter_or("info")).init();
     let args = common::cli::CliArgs::get();
+    let figment = rocket::Config::figment();
+    let figment = if std::env::var_os("ROCKET_LOG_LEVEL").is_none()
+        && !std::path::Path::new("Rocket.toml").exists()
+    {
+        figment.merge(("log_level", "normal"))
+    } else {
+        figment
+    };
     #[allow(unused_mut)]
-    let mut builder = rocket::build().mount("/", rocket::routes![index])
+    let mut builder = rocket::custom(figment).mount("/", rocket::routes![index])
         .manage(args.preloaded().await);
 
     #[cfg(feature = "cardlife")]
